@@ -1,26 +1,220 @@
+/* ==== globals.css (Tailwind v4) ===========================================
+   - Blue-forward theme
+   - Correct HSL triplets (no oklch in tokens)
+   - Hover states won’t turn everything white
+   - Single, clean base layer
+=========================================================================== */
+
+/* Tailwind */
+@plugin "tailwindcss-animate";
 @import "tailwindcss";
 
+/* Optional: scope dark styles by adding `.dark` on <html> */
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------------
+   Design Tokens (HSL TRIPLETS — NOT wrapped in hsl())
+   ------------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core surface/ink */
+  --background: 0 0% 100%;
+  --foreground: 222.2 47.4% 11.2%;
+
+  /* Primary (blue) */
+  --primary: 217 91% 48%;            /* base */
+  --primary-foreground: 0 0% 100%;
+
+  /* Secondary / Muted / Border / Inputs */
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 217 91% 48%;
+
+  /* Cards / Popovers */
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 47.4% 11.2%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 47.4% 11.2%;
+
+  /* Accent background (subtle panels) */
+  --accent: 210 40% 96%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+
+  /* Status */
+  --success: 142 71% 45%;
+  --success-foreground: 0 0% 100%;
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 100%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* Extras */
+  --section-bg: 213 13% 98%;
+  --hero-overlay: 217 91% 15%;
+  --hero-text: 0 0% 100%;
+
+  /* Radii */
+  --radius: 10px;
+
+  /* Gradients (used by utility classes below) */
+  --gradient-hero: linear-gradient(135deg, hsl(217 91% 35%), hsl(217 91% 25%));
+  --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(213 13% 98%));
+
+  /* Shadows */
+  --shadow-card: 0 2px 8px -2px hsl(217 91% 35% / 0.15);
+  --shadow-hero: 0 25px 50px -12px hsl(217 91% 15% / 0.25);
+  --shadow-button: 0 4px 14px 0 hsl(217 91% 35% / 0.25);
+
+  /* Motion */
+  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
+.dark {
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+
+  --primary: 217 91% 60%;            /* slightly brighter in dark */
+  --primary-foreground: 222.2 47.4% 11.2%;
+
+  --secondary: 217 33% 17%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217 33% 17%;
+  --muted-foreground: 215 20% 65%;
+
+  --border: 217 33% 17%;
+  --input: 217 33% 17%;
+  --ring: 217 91% 60%;
+
+  --card: 222.2 84% 4.9%;
+  --card-foreground: 210 40% 98%;
+
+  --popover: 222.2 84% 4.9%;
+  --popover-foreground: 210 40% 98%;
+
+  --accent: 217 33% 17%;
+  --accent-foreground: 210 40% 98%;
+
+  --success: 142 71% 40%;
+  --success-foreground: 0 0% 100%;
+  --warning: 38 92% 55%;
+  --warning-foreground: 0 0% 100%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+
+  --section-bg: 217 91% 9%;
+  --hero-overlay: 217 91% 6%;
+  --hero-text: 213 13% 93%;
+
+  --shadow-card: 0 2px 8px -2px hsl(217 91% 6% / 0.35);
+}
+
+/* ------------------------------------------------------------------------
+   Tailwind v4 Token Mapping
+   ------------------------------------------------------------------------ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-section-bg: hsl(var(--section-bg));
+  --color-hero-overlay: hsl(var(--hero-overlay));
+  --color-hero-text: hsl(var(--hero-text));
+
+  /* Radii */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ------------------------------------------------------------------------
+   Base Layer
+   ------------------------------------------------------------------------ */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    /* If you use Next fonts, they’ll set CSS vars; otherwise fallback: */
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+      Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------------
+   Component Tweaks (Optional)
+   - Keeps buttons/links blue on hover without turning white
+   ------------------------------------------------------------------------ */
+@layer components {
+  /* shadcn Button primaries will pick these automatically via tokens.
+     The rules below are just safety rails if you have custom buttons */
+  .btn-primary {
+    @apply bg-primary text-primary-foreground;
+  }
+  .btn-primary:hover {
+    /* darker blue, not white */
+    background-color: hsl(217 91% 42%);
+  }
+  .btn-outline-primary {
+    @apply border border-primary text-primary bg-transparent;
+  }
+  .btn-outline-primary:hover {
+    /* subtle blue tint background */
+    background-color: hsl(210 40% 96%);
+  }
+}
+
+/* ------------------------------------------------------------------------
+   Utilities
+   ------------------------------------------------------------------------ */
+@layer utilities {
+  .hero-gradient { background: var(--gradient-hero); }
+  .card-gradient { background: var(--gradient-card); }
+  .text-gradient {
+    background: linear-gradient(90deg, hsl(217 91% 55%), hsl(217 91% 45%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .shadow-card   { box-shadow: var(--shadow-card); }
+  .shadow-hero   { box-shadow: var(--shadow-hero); }
+  .shadow-button { box-shadow: var(--shadow-button); }
+  .transition-smooth { transition: var(--transition-smooth); }
+  .transition-bounce { transition: var(--transition-bounce); }
 }

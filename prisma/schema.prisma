@@ -1,0 +1,374 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+model access_rights {
+  id            Int @id @default(autoincrement())
+  user_type     Int
+  user_id       Int
+  module_id     Int
+  add_module    Int
+  edit_module   Int
+  delete_module Int
+  view_module   Int @default(1)
+  status        Int
+}
+
+model administrator {
+  id         Int                  @id @default(autoincrement())
+  user_type  Int?
+  salutation String               @db.VarChar(255)
+  first_name String               @db.VarChar(30)
+  last_name  String               @db.VarChar(30)
+  username   String               @unique(map: "username") @db.VarChar(255)
+  email      String               @unique(map: "email") @db.VarChar(100)
+  password   String               @db.VarChar(255)
+  mobile     String               @db.VarChar(255)
+  country    String               @db.VarChar(255)
+  status     administrator_status
+  date       DateTime             @db.DateTime(0)
+  profile    String               @db.VarChar(255)
+}
+
+model apply_certificate {
+  id             Int     @id @default(autoincrement())
+  user_id        Int
+  certificate_id Int
+  institute_id   Int
+  apply_date     String  @db.VarChar(255)
+  issue_date     String? @db.VarChar(255)
+  expiry_date    String? @db.VarChar(255)
+  cert_serial_no String? @db.VarChar(255)
+  cert_file      String? @db.VarChar(255)
+  viewed_by      String? @db.VarChar(255)
+  viewer_comment String? @db.MediumText
+  voucher_code   String? @db.VarChar(255)
+  status         String  @db.VarChar(255)
+  renewal_status Int?
+  expiry_status  Int?
+}
+
+model cert_payments {
+  id             Int      @id @default(autoincrement())
+  user_id        Int
+  certificate_id Int
+  payment_id     Int
+  payment_date   DateTime @db.Date
+  payment_amount String   @db.VarChar(255)
+}
+
+model certificates_institutes {
+  id                  Int       @id @default(autoincrement())
+  certificate_id      Int
+  institute_id        Int
+  status              Int       @default(0)
+  applied_at          DateTime? @db.Timestamp(6) // when ATP applies
+  applied_by_user_id  Int? // who applied (ATP user)
+  reviewed_at         DateTime? @db.Timestamp(6)
+  reviewed_by_user_id Int?
+  review_notes        String?   @db.Text
+  application_doc_url String?   @db.Text
+}
+
+model institutes {
+  id                      Int       @id @default(autoincrement())
+  user_id                 Int
+  name                    String    @unique(map: "name") @db.VarChar(255)
+  scale                   String?   @db.VarChar(255)
+  country                 String    @db.VarChar(255)
+  status                  Int
+  rights_activated_at     DateTime? @db.Timestamp(6)
+  rights_active_until     DateTime? @db.Date
+  rights_last_notified_at DateTime? @db.Timestamp(6)
+}
+
+model issued_certificates {
+  cert_id   Int    @id @default(autoincrement())
+  user_id   Int
+  cert_code String @db.VarChar(50)
+  year      String @db.VarChar(50)
+}
+
+model modules {
+  id     Int    @id @default(autoincrement())
+  name   String @db.VarChar(255)
+  status Int
+}
+
+model payments {
+  id             Int      @id @default(autoincrement())
+  txnid          String   @db.VarChar(20)
+  payment_amount Decimal  @db.Decimal(7, 2)
+  payment_status String   @db.VarChar(25)
+  itemid         String   @db.VarChar(25)
+  createdtime    DateTime @db.DateTime(0)
+  // 'ATP_RIGHTS' | 'USER_APPLICATION' (optional string)
+}
+
+model user_docs {
+  id            Int       @id @default(autoincrement())
+  user_id       Int?
+  cert_name     String?   @db.VarChar(255)
+  validity_date DateTime? @db.Date
+  file          String?   @db.VarChar(255)
+}
+
+model users {
+  id          Int      @id @default(autoincrement())
+  user_type   Int
+  salutation  String?  @db.VarChar(32)
+  username    String   @unique(map: "username") @db.VarChar(50)
+  password    String   @db.VarChar(255)
+  full_name   String   @db.VarChar(250)
+  mobile      String   @db.VarChar(32)
+  email       String   @unique(map: "email") @db.VarChar(50)
+  company     String   @db.VarChar(255)
+  country     String   @db.VarChar(32)
+  department  String   @db.VarChar(255)
+  designation String   @db.VarChar(255)
+  telephone   String?  @db.VarChar(32)
+  address     String   @db.VarChar(2000)
+  zip         String?  @db.VarChar(32)
+  role        String   @db.VarChar(32)
+  scale       String?  @db.VarChar(32)
+  prodexp     String?  @db.VarChar(32)
+  email_code  String?  @db.VarChar(32)
+  type        Int      @default(0)
+  type_2      String   @db.VarChar(255)
+  profile     String   @default("images/profile/dpic.jpg") @db.VarChar(200)
+  date        DateTime @default(now()) @db.DateTime(0)
+  status      Int
+}
+
+model voucher {
+  id           Int       @id @default(autoincrement())
+  voucher_code String?   @db.VarChar(255)
+  price        Int?
+  create_date  DateTime? @db.Date
+  expire_date  DateTime? @db.Date
+  used_by      Int?
+  used_date    DateTime? @db.Date
+  status       Int?
+}
+
+model certificates {
+  id                   Int                  @id @default(autoincrement())
+  name                 String               @db.VarChar(255)
+  type                 String               @db.VarChar(255)
+  eligibility_criteria String               @db.VarChar(500)
+  price                String               @db.VarChar(255)
+  status               Int
+  detail               certificate_details? @relation("CertificatesToDetails")
+  domain               CertificateDomain    @default(IPV6)
+  code                 String?              @db.VarChar(32) // e.g. "CNEG", "CNES", etc.
+}
+
+model certificate_details {
+  id      Int @id @default(autoincrement())
+  cert_id Int @unique(map: "cert_id")
+
+  // Existing
+  certificate_logo String?
+
+  // === Template assets (stored as public URLs, e.g. /uploads/...) ===
+  asset_left_logo  String?
+  asset_right_logo String?
+  asset_sign1      String?
+  asset_sign2      String?
+
+  // Whether to render each signature by default
+  show_sign1 Boolean @default(true)
+  show_sign2 Boolean @default(true)
+
+  // === Template configuration ===
+  // Layout JSON: positions (leftLogo/rightLogo/title/subtitle/name/midline/course/date/sign1/sign2/footer)
+  // and canvas size { w, h }. Example shape:
+  // {
+  //   "canvas": {"w":1123,"h":794},
+  //   "leftLogo":{"x":72,"y":72},
+  //   "rightLogo":{"x":1010,"y":72},
+  //   "title":{"x":120,"y":120},
+  //   ...
+  // }
+  template_layout Json?
+
+  // Defaults JSON: strings/colors/expiry rules, e.g.:
+  // { "title":"CERTIFICATE OF COMPLETION", "subtitle":"This certifies that",
+  //   "midline":"FOR HAVING SUCCESSFULLY COMPLETED", "colorSky":"#2973AA",
+  //   "expiryYears": 3 }
+  template_defaults Json?
+
+  // Timestamps
+  created_at DateTime @default(now()) @db.DateTime(0)
+  updated_at DateTime @default(now()) @updatedAt @db.DateTime(0)
+
+  // Relations
+  sections    certificate_detail_sections[]
+  certificate certificates                  @relation("CertificatesToDetails", fields: [cert_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_details_cert")
+}
+
+model certificate_detail_sections {
+  id           Int                 @id @default(autoincrement())
+  detail_id    Int
+  title        String
+  content      String?             @db.LongText
+  content_json Json?
+  type         SectionType?
+  order_index  Int
+  detail       certificate_details @relation(fields: [detail_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sections_detail")
+
+  @@unique([detail_id, order_index], map: "uq_detail_order")
+  @@index([detail_id, order_index], map: "ix_detail_order")
+}
+
+model event {
+  id               Int                @id @default(autoincrement())
+  slug             String             @unique(map: "Event_slug_key")
+  title            String
+  subtitle         String?            @db.Text
+  summary          String?            @db.Text
+  description      String?            @db.LongText
+  startsAt         DateTime?
+  endsAt           DateTime?
+  timezone         String?            @db.VarChar(64)
+  format           event_format?
+  imageUrl         String?            @db.VarChar(2048)
+  venueName        String?
+  addressLine1     String?
+  addressLine2     String?
+  city             String?            @db.VarChar(100)
+  state            String?            @db.VarChar(100)
+  postalCode       String?            @db.VarChar(20)
+  country          String?            @db.VarChar(100)
+  mapUrl           String?            @db.VarChar(2048)
+  isPublished      Boolean            @default(false)
+  capacity         Int?
+  registrationUrl  String?            @db.VarChar(2048)
+  contactEmail     String?            @db.VarChar(320)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @default(now())
+  eventmiscsection eventmiscsection[]
+  eventticket      eventticket[]
+
+  @@index([startsAt, isPublished], map: "Event_startsAt_isPublished_idx")
+}
+
+model eventmiscsection {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  title     String
+  body      String   @db.LongText
+  order     Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  event     event    @relation(fields: [eventId], references: [id], onDelete: Cascade, map: "EventMiscSection_eventId_fkey")
+
+  @@index([eventId], map: "EventMiscSection_eventId_idx")
+}
+
+model eventticket {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  name      String
+  price     Decimal? @db.Decimal(10, 2)
+  currency  String?  @db.VarChar(3)
+  includes  String?  @db.Text
+  capacity  Int?
+  salesUrl  String?  @db.VarChar(2048)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  event     event    @relation(fields: [eventId], references: [id], onDelete: Cascade, map: "EventTicket_eventId_fkey")
+
+  @@index([eventId], map: "EventTicket_eventId_idx")
+}
+
+enum administrator_status {
+  ACTIVE   @map("1")
+  INACTIVE @map("0")
+
+  @@map("administrator_status")
+}
+
+enum SectionType {
+  INTRO
+  LEARNING_OUTCOMES
+  PREREQS
+  HANDS_ON
+  CUSTOM
+}
+
+enum event_format {
+  ONSITE
+  ONLINE
+  HYBRID
+}
+
+model email_verifications {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique(map: "email_verifications_email_key") @db.VarChar(191)
+  code       String   @db.VarChar(16)
+  expiresAt  DateTime @db.DateTime(0)
+  verified   Boolean  @default(false)
+  lastSentAt DateTime @default(now()) @db.DateTime(0)
+  createdAt  DateTime @default(now()) @db.DateTime(0)
+  updatedAt  DateTime @updatedAt @db.DateTime(0)
+
+  @@index([email, verified], map: "email_verifications_email_verified_idx")
+}
+
+// prisma/schema.prisma
+model Payment {
+  id            Int      @id @default(autoincrement())
+  provider      String // "paypal"
+  orderId       String   @unique
+  captureId     String?  @unique
+  status        String // "created" | "approved" | "captured" | "failed"
+  currency      String
+  amount        Decimal  @db.Decimal(10, 2)
+  userId        Int
+  certificateId Int
+  instituteId   Int
+  voucherCode   String? // nullable
+  applicationId Int? // link to apply_certificate after webhook
+  rawCreate     Json?
+  rawCapture    Json?
+  rawWebhook    Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  purpose       String?  @db.VarChar(32)
+}
+
+// prisma/schema.prisma
+model Receipt {
+  id            Int      @id @default(autoincrement())
+  orderId       String   @unique
+  userId        Int
+  certificateId Int
+  instituteId   Int
+  amount        Decimal  @db.Decimal(10, 2)
+  currency      String   @default("USD")
+  paymentId     Int? // optional link to your payment table
+  fileUrl       String // e.g. /receipts/2025/10/receipt-<orderId>.pdf
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // If you have relations:
+  // payment Payment? @relation(fields: [paymentId], references: [id])
+}
+
+// Add this enum (names are valid identifiers; DB strings are mapped)
+enum CertificateDomain {
+  IPV6   @map("IPv6")
+  FIVE_G @map("5G")
+  IOT    @map("IOT")
+  OTHERS @map("OTHERS")
+
+  @@map("certificate_domain")
+}
